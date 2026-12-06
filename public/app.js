@@ -204,8 +204,8 @@
     const rollerName = game.players.find((p) => p.id === game.currentRollerId)?.name || '?';
     const banner = document.getElementById('turnBanner');
     banner.textContent = isCurrentRoller
-      ? `Roll ${game.rollNumber + 1}: Jouwbeurt/C'est ton tour!`
-      : `Roll ${game.rollNumber + 1}: waiting for ${rollerName} to roll…`;
+      ? `Beurt/Tour ${game.rollNumber + 1}: Jouwbeurt/C'est ton tour!`
+      : `Beurt/Tour ${game.rollNumber + 1}: wachten op ${rollerName}/en attente de ${rollerName}…`;
 
     renderDice(isCurrentRoller);
     renderBoardTabs();
@@ -235,7 +235,6 @@
 
   function renderDice(isCurrentRoller) {
     const self = me();
-    const isAdmin = self && self.isAdmin;
     const diceArea = document.getElementById('diceArea');
     const diceActions = document.getElementById('diceActions');
     diceArea.innerHTML = '';
@@ -249,7 +248,6 @@
         btn.addEventListener('click', () => socket.emit('roll', {}, (res) => { if (!res.ok) alert(res.error); }));
         diceActions.appendChild(btn);
       }
-      appendSkipButton(diceActions, isAdmin);
       return;
     }
 
@@ -283,12 +281,12 @@
     if (reservingNow) {
       const info = document.createElement('span');
       info.className = 'hint';
-      info.textContent = 'Set aside one number die + one colour die for yourself.';
+      info.textContent = 'Zet één cijferdobbelsteen + één kleurendobbelsteen apart voor jezelf./Mets de côté un dé numéro + un dé couleur pour toi.';
       diceActions.appendChild(info);
 
       const confirmBtn = document.createElement('button');
       confirmBtn.className = 'primary';
-      confirmBtn.textContent = 'Set Aside Selected';
+      confirmBtn.textContent = 'Apart zetten/Mettre de côté';
       confirmBtn.disabled = selectedDiceIds.length !== 2;
       confirmBtn.addEventListener('click', () => {
         socket.emit('reserveDice', { dieIds: selectedDiceIds }, (res) => {
@@ -306,21 +304,11 @@
     } else {
       const info = document.createElement('span');
       info.className = 'hint';
-      info.textContent = 'Mark your board, then wait for the roller to move to the next roll.';
+      info.textContent = 'Vul je bord in en wacht tot de dobbelaar doorgaat./Remplis ta grille et attends que le lanceur continue.';
       diceActions.appendChild(info);
     }
 
-    appendSkipButton(diceActions, isAdmin);
     appendDoneButton(diceActions, self);
-  }
-
-  function appendSkipButton(diceActions, isAdmin) {
-    if (!isAdmin) return;
-    const skipBtn = document.createElement('button');
-    skipBtn.className = 'ghost';
-    skipBtn.textContent = 'Beurt overslaan/Passer';
-    skipBtn.addEventListener('click', () => socket.emit('skipTurn', {}, (res) => { if (!res.ok) alert(res.error); }));
-    diceActions.appendChild(skipBtn);
   }
 
   function appendDoneButton(diceActions, self) {
@@ -512,7 +500,7 @@
         const state = entry[column];
         const cell = document.createElement('div');
         cell.className = `side-cell${readonly ? ' readonly' : ''}`;
-        cell.innerHTML = `<span>${val}</span>` + (state !== 'blank' ? `<span class="mark ${state}">${state}</span>` : '');
+        cell.innerHTML = `<span class="num">${val}</span>` + (state !== 'blank' ? `<span class="mark ${state}">${state}</span>` : '');
         if (!readonly) cell.addEventListener('click', () => sendBoardUpdate({ section: 'sideColumn', colorIndex, column }));
         row.appendChild(cell);
       });
@@ -528,15 +516,23 @@
       wrap.className = 'score-field';
       const label = document.createElement('label');
       label.textContent = `${field.label} ${field.sign}`;
-      const input = document.createElement('input');
-      input.type = 'number';
-      input.min = 0;
-      input.max = 50;
-      input.value = board.scores[field.key];
-      input.disabled = readonly;
-      input.addEventListener('change', () => sendBoardUpdate({ section: 'score', key: field.key, value: input.value }));
       wrap.appendChild(label);
-      wrap.appendChild(input);
+
+      if (field.editable) {
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.min = 0;
+        input.max = 50;
+        input.value = board.scores[field.key];
+        input.disabled = readonly;
+        input.addEventListener('change', () => sendBoardUpdate({ section: 'score', key: field.key, value: input.value }));
+        wrap.appendChild(input);
+      } else {
+        const readout = document.createElement('div');
+        readout.className = 'score-readout';
+        readout.textContent = formatDerivedScore(field.key, board.derived);
+        wrap.appendChild(readout);
+      }
       scoreFields.appendChild(wrap);
     });
     sideBlock.appendChild(scoreFields);
@@ -557,5 +553,12 @@
     socket.emit('updateBoard', action, (res) => {
       if (!res.ok) alert(res.error);
     });
+  }
+
+  function formatDerivedScore(key, derived) {
+    if (key === 'exclaim') return `+${derived.exclaimScore}`;
+    if (key === 'star') return `-${derived.starScore}`;
+    if (key === 'total') return `${derived.total}`;
+    return '';
   }
 })();

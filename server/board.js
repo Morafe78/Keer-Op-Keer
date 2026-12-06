@@ -7,7 +7,7 @@ function createBoard() {
     numberRowBottom: Array(LAYOUT.columns).fill('blank'),
     exclaimRow: Array(LAYOUT.exclaimCount).fill(false),
     sideColumns: LAYOUT.sideColumnColors.map((color) => ({ color, five: 'blank', three: 'blank' })),
-    scores: LAYOUT.scoreFields.reduce((acc, f) => ({ ...acc, [f.key]: '' }), {})
+    scores: LAYOUT.scoreFields.filter((f) => f.editable).reduce((acc, f) => ({ ...acc, [f.key]: '' }), {})
   };
 }
 
@@ -59,7 +59,7 @@ function applyBoardUpdate(board, action) {
   if (section === 'score') {
     const { key, value } = action;
     const field = LAYOUT.scoreFields.find((f) => f.key === key);
-    if (!field) throw new Error('bad score field');
+    if (!field || !field.editable) throw new Error('bad score field');
     if (value === '' || value === null || value === undefined) {
       board.scores[key] = '';
       return;
@@ -73,4 +73,22 @@ function applyBoardUpdate(board, action) {
   throw new Error('unknown section');
 }
 
-module.exports = { createBoard, applyBoardUpdate };
+// Derived, read-only scoring: counts marked star cells / exclamation marks
+// straight off the board so players never have to tally them by hand, and
+// combines them with the two manually-typed fields into a live total.
+function computeDerivedScores(board) {
+  let starCount = 0;
+  LAYOUT.mainGrid.forEach((row, r) => {
+    row.forEach((cellDef, c) => {
+      if (cellDef.star && board.mainGrid[r][c]) starCount += 1;
+    });
+  });
+  const exclaimScore = board.exclaimRow.filter(Boolean).length;
+  const starScore = starCount * 2;
+  const bonus = Number(board.scores.bonus) || 0;
+  const aToO = Number(board.scores.aToO) || 0;
+  const total = bonus + aToO + exclaimScore - starScore;
+  return { exclaimScore, starScore, total };
+}
+
+module.exports = { createBoard, applyBoardUpdate, computeDerivedScores };

@@ -64,7 +64,6 @@ io.on('connection', (socket) => {
 
   socket.on('start', withGame((game) => games.startGame(game, socket.data.playerId)));
   socket.on('stop', withGame((game) => games.stopGame(game, socket.data.playerId)));
-  socket.on('skipTurn', withGame((game) => games.skipTurn(game, socket.data.playerId)));
   socket.on('roll', withGame((game) => games.roll(game, socket.data.playerId)));
   socket.on('reserveDice', withGame((game, { dieIds }) => games.reserveDice(game, socket.data.playerId, dieIds)));
   socket.on('nextRoll', withGame((game) => games.nextRoll(game, socket.data.playerId)));

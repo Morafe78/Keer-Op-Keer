@@ -53,11 +53,11 @@ const SIDE_COLUMN_COLORS = ['green', 'yellow', 'blue', 'pink', 'orange'];
 const SIDE_COLUMN_VALUES = { five: 5, three: 3 };
 
 const SCORE_FIELDS = [
-  { key: 'bonus', label: 'BONUS', sign: '=' },
-  { key: 'aToO', label: 'A-O', sign: '+' },
-  { key: 'exclaim', label: '! (+1)', sign: '+' },
-  { key: 'star', label: '★ (-2)', sign: '-' },
-  { key: 'total', label: 'TOTAAL', sign: '=' }
+  { key: 'bonus', label: 'BONUS', sign: '=', editable: true },
+  { key: 'aToO', label: 'A-O', sign: '+', editable: true },
+  { key: 'exclaim', label: '! (+1)', sign: '+', editable: false },
+  { key: 'star', label: '★ (-2)', sign: '-', editable: false },
+  { key: 'total', label: 'TOTAAL', sign: '=', editable: false }
 ];
 
 const LAYOUT = {

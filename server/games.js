@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { createBoard } = require('./board');
+const { createBoard, computeDerivedScores } = require('./board');
 const { rollDice } = require('./dice');
 
 const MAX_PLAYERS = 6;
@@ -126,7 +126,7 @@ function stopGame(game, playerId) {
 function computeWinner(game) {
   let best = null;
   for (const p of game.players) {
-    const total = Number(p.board.scores.total) || 0;
+    const { total } = computeDerivedScores(p.board);
     if (!best || total > best.total) {
       best = { id: p.id, name: p.name, total };
     }
@@ -134,11 +134,6 @@ function computeWinner(game) {
   return best;
 }
 
-function skipTurn(game, playerId) {
-  requireAdmin(game, playerId);
-  if (game.status !== 'active') throw new Error('Game is not active.');
-  advanceTurn(game);
-}
 
 function roll(game, playerId) {
   if (game.status !== 'active') throw new Error('Game is not active.');
@@ -221,7 +216,7 @@ function publicState(game) {
       isAdmin: p.isAdmin,
       connected: p.connected,
       done: p.done,
-      board: p.board
+      board: { ...p.board, derived: computeDerivedScores(p.board) }
     })),
     turnOrder: game.turnOrder,
     rollNumber: game.rollNumber,
@@ -242,7 +237,6 @@ module.exports = {
   joinGame,
   startGame,
   stopGame,
-  skipTurn,
   roll,
   reserveDice,
   nextRoll,
