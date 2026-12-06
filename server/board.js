@@ -6,12 +6,13 @@ function createBoard() {
     numberRowTop: Array(LAYOUT.columns).fill('blank'),
     numberRowBottom: Array(LAYOUT.columns).fill('blank'),
     exclaimRow: Array(LAYOUT.exclaimCount).fill(false),
-    sideColumns: LAYOUT.sideColumnColors.map((color) => ({ color, five: 'blank', three: 'blank' })),
-    scores: LAYOUT.scoreFields.filter((f) => f.editable).reduce((acc, f) => ({ ...acc, [f.key]: '' }), {})
+    sideColumns: LAYOUT.sideColumnColors.map((color) => ({ color, five: 'blank', three: 'blank' }))
   };
 }
 
-const TRISTATE = ['blank', 'X', 'O'];
+// O (circled) is the first click, X the second - circling is what counts
+// toward BONUS/A-O, so it's the more commonly wanted outcome.
+const TRISTATE = ['blank', 'O', 'X'];
 function cycleTristate(value) {
   const idx = TRISTATE.indexOf(value);
   return TRISTATE[(idx + 1) % TRISTATE.length];
@@ -56,39 +57,47 @@ function applyBoardUpdate(board, action) {
     return;
   }
 
-  if (section === 'score') {
-    const { key, value } = action;
-    const field = LAYOUT.scoreFields.find((f) => f.key === key);
-    if (!field || !field.editable) throw new Error('bad score field');
-    if (value === '' || value === null || value === undefined) {
-      board.scores[key] = '';
-      return;
-    }
-    const num = Number(value);
-    if (!Number.isFinite(num) || num < 0 || num > 50) throw new Error('score out of range');
-    board.scores[key] = Math.round(num);
-    return;
-  }
-
   throw new Error('unknown section');
 }
 
-// Derived, read-only scoring: counts marked star cells / exclamation marks
-// straight off the board so players never have to tally them by hand, and
-// combines them with the two manually-typed fields into a live total.
+// Fully automatic, read-only scoring for one player's own board - never
+// mixes in any other player's marks:
+//   ! (wilds): +1 for every UNMARKED exclamation cell
+//   ★ (stars): -2 for every UNCHECKED star cell on the main grid
+//   BONUS: sum of the printed 5/3 side-column values that are circled (O)
+//   A-O: sum of the printed number-row values (columns A-O) that are circled (O)
+//   TOTAAL: BONUS + A-O + wilds - stars
 function computeDerivedScores(board) {
-  let starCount = 0;
+  let starCells = 0;
+  let checkedStarCells = 0;
   LAYOUT.mainGrid.forEach((row, r) => {
     row.forEach((cellDef, c) => {
-      if (cellDef.star && board.mainGrid[r][c]) starCount += 1;
+      if (!cellDef.star) return;
+      starCells += 1;
+      if (board.mainGrid[r][c]) checkedStarCells += 1;
     });
   });
-  const exclaimScore = board.exclaimRow.filter(Boolean).length;
-  const starScore = starCount * 2;
-  const bonus = Number(board.scores.bonus) || 0;
-  const aToO = Number(board.scores.aToO) || 0;
-  const total = bonus + aToO + exclaimScore - starScore;
-  return { exclaimScore, starScore, total };
+  const uncheckedStars = starCells - checkedStarCells;
+  const starPenalty = uncheckedStars * 2;
+
+  const unmarkedExclaims = board.exclaimRow.filter((marked) => !marked).length;
+  const exclaimScore = unmarkedExclaims * 1;
+
+  let bonus = 0;
+  board.sideColumns.forEach((entry) => {
+    if (entry.five === 'O') bonus += LAYOUT.sideColumnValues.five;
+    if (entry.three === 'O') bonus += LAYOUT.sideColumnValues.three;
+  });
+
+  let aToO = 0;
+  ['numberRowTop', 'numberRowBottom'].forEach((section) => {
+    board[section].forEach((state, c) => {
+      if (state === 'O') aToO += LAYOUT[section][c];
+    });
+  });
+
+  const total = bonus + aToO + exclaimScore - starPenalty;
+  return { bonus, aToO, exclaimScore, starPenalty, total };
 }
 
 module.exports = { createBoard, applyBoardUpdate, computeDerivedScores };

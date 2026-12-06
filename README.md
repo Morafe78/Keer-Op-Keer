@@ -43,21 +43,30 @@ a server redeploy.
      colour die and confirm **Apart zetten/Mettre de côté** — those two are
      reserved for them alone. The other 4 dice are then available to
      everyone else.
-   - The roller clicks **Gooien/Lancer** to pass the turn along once
-     everyone's marked their board.
-   - Any player can click **Klaar/Terminé** to signal they're done reacting
-     to the current roll — everyone's status (✅/⬜) shows on their name chip,
-     visible to the whole table. It resets automatically as soon as the next
-     roll happens.
+   - Every player clicks **Klaar/Terminé** once they're done reacting to the
+     roll — a status dot (✅/⬜) on each name chip shows the whole table who's
+     still working. As soon as *everyone* has clicked it (and, from roll 4
+     on, the roller has also set their two dice aside), the turn passes to
+     the next roller automatically — nobody needs to click anything to
+     advance the round.
 5. Each player marks their own scoreboard by clicking on it — colour cells,
    the two number rows, the `!` row, and the colour side-columns all update
    live and are saved to that player's board only.
+   - Clicking a number-row or side-column cell cycles **blank → O → X →
+     blank** (circled first, since circling is what scores).
    - The tab strip above the board lets you peek at any other player's board
      (read-only) — handy for seeing how everyone's doing.
-   - Scoring: **BONUS** and **A-O** are plain number fields (0–50) you type
-     in yourself. **! (+1)**, **★ (-2)** and **TOTAAL** are calculated
-     automatically from your marked exclamation marks, marked star cells,
-     and the two typed-in fields — no mental math required.
+   - Scoring is fully automatic and calculated **only from that player's own
+     board** (never mixed with anyone else's marks), so nobody has to do
+     mental math:
+     - **! (+1)**: +1 for every exclamation mark left **unmarked**.
+     - **★ (-2)**: -2 for every star cell on the main grid left
+       **unchecked**.
+     - **BONUS**: sum of the printed 5/3 side-column values that are
+       circled (O) — X doesn't count.
+     - **A-O**: sum of the printed number-row values (the row under
+       columns A–O) that are circled (O) — X doesn't count.
+     - **TOTAAL**: BONUS + A-O + the `!` total − the `★` total.
 6. The Admin can **Spel Stoppen** at any time to end the game. Every player
    immediately sees a full-screen winner celebration (confetti, the winning
    name in big bold letters, a run of popped-up compliments) for whoever had

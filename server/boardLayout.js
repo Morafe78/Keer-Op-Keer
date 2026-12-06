@@ -20,7 +20,7 @@ const ROWS = 7;
 const MAIN_GRID_CODES = [
   ['g', 'g', 'g', 'y', 'y', 'y', 'y', 'g*', 'b', 'b', 'b', 'o*', 'y', 'y', 'y'],
   ['o', 'g', 'y*', 'g', 'y*', 'y', 'o', 'o', 'p', 'b*', 'b', 'o', 'o', 'g', 'g'],
-  ['b*', 'g', 'p', 'g', 'g', 'g', 'g*', 'p', 'p', 'p', 'y', 'y', 'o', 'g', 'g'],
+  ['b*', 'g', 'b', 'g', 'g', 'g', 'g*', 'p', 'p', 'p', 'y', 'y', 'o', 'g', 'g'],
   ['b', 'p', 'p', 'g', 'o', 'o*', 'b', 'b', 'g', 'g', 'y', 'y', 'o', 'p*', 'b'],
   ['p', 'o', 'o', 'o', 'o', 'p', 'b', 'b', 'o', 'o', 'o', 'p', 'p', 'p', 'p'],
   ['p', 'b*', 'b', 'p*', 'p', 'p', 'p', 'y', 'y*', 'o', 'p*', 'b', 'b', 'b', 'o*'],
@@ -53,11 +53,11 @@ const SIDE_COLUMN_COLORS = ['green', 'yellow', 'blue', 'pink', 'orange'];
 const SIDE_COLUMN_VALUES = { five: 5, three: 3 };
 
 const SCORE_FIELDS = [
-  { key: 'bonus', label: 'BONUS', sign: '=', editable: true },
-  { key: 'aToO', label: 'A-O', sign: '+', editable: true },
-  { key: 'exclaim', label: '! (+1)', sign: '+', editable: false },
-  { key: 'star', label: '★ (-2)', sign: '-', editable: false },
-  { key: 'total', label: 'TOTAAL', sign: '=', editable: false }
+  { key: 'bonus', label: 'BONUS', sign: '=' },
+  { key: 'aToO', label: 'A-O', sign: '+' },
+  { key: 'exclaim', label: '! (+1)', sign: '+' },
+  { key: 'star', label: '★ (-2)', sign: '-' },
+  { key: 'total', label: 'TOTAAL', sign: '=' }
 ];
 
 const LAYOUT = {

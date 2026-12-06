@@ -295,16 +295,10 @@
         });
       });
       diceActions.appendChild(confirmBtn);
-    } else if (isCurrentRoller) {
-      const nextBtn = document.createElement('button');
-      nextBtn.className = 'primary';
-      nextBtn.textContent = 'Gooien/Lancer';
-      nextBtn.addEventListener('click', () => socket.emit('nextRoll', {}, (res) => { if (!res.ok) alert(res.error); }));
-      diceActions.appendChild(nextBtn);
     } else {
       const info = document.createElement('span');
       info.className = 'hint';
-      info.textContent = 'Vul je bord in en wacht tot de dobbelaar doorgaat./Remplis ta grille et attends que le lanceur continue.';
+      info.textContent = 'Vul je bord in en klik Klaar — de volgende beurt start automatisch zodra iedereen klaar is./Remplis ta grille et clique sur Terminé — le tour suivant commence automatiquement quand tout le monde est prêt.';
       diceActions.appendChild(info);
     }
 
@@ -518,21 +512,11 @@
       label.textContent = `${field.label} ${field.sign}`;
       wrap.appendChild(label);
 
-      if (field.editable) {
-        const input = document.createElement('input');
-        input.type = 'number';
-        input.min = 0;
-        input.max = 50;
-        input.value = board.scores[field.key];
-        input.disabled = readonly;
-        input.addEventListener('change', () => sendBoardUpdate({ section: 'score', key: field.key, value: input.value }));
-        wrap.appendChild(input);
-      } else {
-        const readout = document.createElement('div');
-        readout.className = 'score-readout';
-        readout.textContent = formatDerivedScore(field.key, board.derived);
-        wrap.appendChild(readout);
-      }
+      const readout = document.createElement('div');
+      readout.className = 'score-readout';
+      readout.textContent = formatDerivedScore(field.key, board.derived);
+      wrap.appendChild(readout);
+
       scoreFields.appendChild(wrap);
     });
     sideBlock.appendChild(scoreFields);
@@ -556,8 +540,10 @@
   }
 
   function formatDerivedScore(key, derived) {
+    if (key === 'bonus') return `${derived.bonus}`;
+    if (key === 'aToO') return `${derived.aToO}`;
     if (key === 'exclaim') return `+${derived.exclaimScore}`;
-    if (key === 'star') return `-${derived.starScore}`;
+    if (key === 'star') return `-${derived.starPenalty}`;
     if (key === 'total') return `${derived.total}`;
     return '';
   }

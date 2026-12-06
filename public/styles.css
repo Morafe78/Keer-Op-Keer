@@ -184,7 +184,6 @@ button.small { padding: 6px 10px; font-size: 0.8rem; }
 .score-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 14px; }
 .score-field { display: flex; flex-direction: column; gap: 4px; }
 .score-field label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
-.score-field input { padding: 8px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; width: 100%; }
 .score-field .score-readout {
   padding: 8px; border: 1px dashed var(--border); border-radius: 8px; font-size: 1rem;
   font-weight: 700; background: #f4f1ea; color: var(--ink);

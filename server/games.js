@@ -152,6 +152,7 @@ function markDone(game, playerId) {
   const player = game.players.find((p) => p.id === playerId);
   if (!player) throw new Error('Player not found.');
   player.done = !player.done;
+  maybeAutoAdvance(game);
 }
 
 function reserveDice(game, playerId, dieIds) {
@@ -170,16 +171,16 @@ function reserveDice(game, playerId, dieIds) {
     throw new Error('Must set aside one number die and one colour die.');
   }
   game.reservedDice = dieIds.slice();
+  maybeAutoAdvance(game);
 }
 
-function nextRoll(game, playerId) {
-  if (game.status !== 'active') throw new Error('Game is not active.');
-  const roller = currentRoller(game);
-  if (!roller || roller.id !== playerId) throw new Error('Not your turn.');
-  if (!game.rolledThisTurn) throw new Error('Roll first.');
-  if (game.rollNumber >= RESERVE_FROM_ROLL && game.reservedDice.length !== 2) {
-    throw new Error('Set aside your two dice first.');
-  }
+// Once every player has signalled Klaar/Terminé for the current roll (and,
+// from roll 4 onward, the roller has set their two dice aside), the turn
+// passes to the next roller automatically - no manual "next roll" click.
+function maybeAutoAdvance(game) {
+  if (!game.dice) return;
+  if (!game.players.every((p) => p.done)) return;
+  if (game.rollNumber >= RESERVE_FROM_ROLL && game.reservedDice.length !== 2) return;
   advanceTurn(game);
 }
 
@@ -239,7 +240,6 @@ module.exports = {
   stopGame,
   roll,
   reserveDice,
-  nextRoll,
   updateBoard,
   markDone,
   markDisconnected,
